@@ -1,0 +1,51 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_TOP_DOWN()
+
+Person(callAgent, "Сотрудник кол-центра")
+Person(partnerAgent, "Сотрудник партнёрского кол-центра")
+Person(ratesTeam, "Команда ставок")
+
+System_Boundary(cc, "Контур кол-центра") {
+  Container(crmUi, "CRM UI", "Web", "Карточка обращения, виджет ставок")
+  Container(crmBackend, "CRM Backend", "Java/.NET", "Бизнес-логика кол-центра")
+  Container(crmRatesAdapter, "Rates Adapter", "Java/.NET", "Клиент Rate Service, кеширование, валидация версии")
+}
+
+System_Boundary(rates, "Контур ставок") {
+  Container(rateService, "Rate Service", "Java/.NET", "REST API ставок, кеш, публикации")
+  ContainerDb(rateDb, "Rate DB", "MS SQL/Oracle", "Ставки, версии, аудит публикаций")
+  Container(rateExporter, "Rate Exporter (Batch/Job)", "Java/.NET + Scheduler", "Генерирует CSV/XLSX, подписывает, запускает отправку")
+}
+
+System_Boundary(core, "АБС") {
+  Container(coreCatalog, "Справочник продуктов/ставок", "Core banking", "Официальные ставки")
+  Container(coreAdapter, "Интеграционный адаптер", "ESB/REST/SOAP", "Фоновая синхронизация ставок")
+}
+
+System_Ext(mailGateway, "Почтовый шлюз/файловое хранилище", "TLS, DKIM, архив/шифрование")
+System_Ext(partnerCC, "Система партнёра", "Импорт файла ставок в БД/справочник")
+
+Rel(callAgent, crmUi, "Открывает карточку")
+Rel(crmUi, crmBackend, "REST")
+Rel(crmBackend, crmRatesAdapter, "Запрос ставок", "Internal API")
+Rel(crmRatesAdapter, rateService, "GET ставки (кеш)", "REST/HTTPS")
+
+Rel(ratesTeam, rateService, "Публикация ставок")
+Rel(ratesTeam, rateExporter, "Управляет расписанием/ручным запуском")
+
+Rel(rateService, rateDb, "CRUD")
+Rel(rateService, coreCatalog, "Фоновая синхронизация", "Batch/REST")
+Rel(coreCatalog, coreAdapter, "Экспорт справочника", "Внутренний вызов")
+
+Rel(rateExporter, rateService, "Читает опубликованную версию ставок")
+Rel(rateExporter, mailGateway, "Отправляет файл (CSV/XLSX) + подпись/хэш", "TLS/email/secure link")
+Rel(mailGateway, partnerCC, "Доставка файла")
+Rel(partnerAgent, partnerCC, "Читает ставки после загрузки")
+
+Rel_Back(rateExporter, rateService, "Статусы/журналы экспорта")
+Rel_Back(mailGateway, rateExporter, "Статус доставки/ошибки")
+
+SHOW_LEGEND()
+@enduml
+

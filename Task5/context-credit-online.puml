@@ -1,0 +1,31 @@
+@startuml context-credit-online
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент (web/mobile)")
+Person(operator, "Оператор бэкофиса")
+
+System_Boundary(loan, "Кредитный процесс онлайн") {
+  System(loanSystem, "Loan Platform", "Подача заявки, оркестрация, статусы")
+}
+
+System_Ext(kyc, "KYC/AML Провайдер", "Проверка личности/санкций")
+System_Ext(bureau, "Бюро кредитных историй", "Данные для скоринга")
+System_Ext(esign, "E-sign Провайдер", "Подписание оффера")
+System_Ext(payment, "Платёжный шлюз/корсчёт", "Дисбурсация средств")
+System_Ext(core, "АБС/Коллекшн", "Учёт договора, график, просрочка")
+System_Ext(notify, "Уведомления (SMS/Email/Push)", "Коммуникации с клиентом")
+
+Rel(client, loanSystem, "Подаёт заявку, подписывает оффер")
+Rel(operator, loanSystem, "Мониторит/допроверяет заявки")
+Rel(loanSystem, kyc, "Запросы KYC/AML")
+Rel(loanSystem, bureau, "Скоринговые запросы")
+Rel(loanSystem, esign, "Подписание оффера")
+Rel(loanSystem, payment, "Выдача средств")
+Rel(loanSystem, core, "Регистрация договора, сопровождение")
+Rel(loanSystem, notify, "Уведомления о статусах")
+Rel_Back(notify, client, "Статусы/коды")
+
+SHOW_LEGEND()
+@enduml
+

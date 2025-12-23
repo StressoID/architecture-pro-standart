@@ -1,0 +1,65 @@
+@startuml container-credit-online
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент (web/mobile)")
+Person(operator, "Оператор бэкофиса")
+
+System_Boundary(front, "Каналы") {
+  Container(frontend, "Frontend Web/Mobile", "Web/Mobile", "Форма заявки, загрузка документов, статусы")
+  Container(apiGw, "API Gateway", "HTTPS/REST", "Auth, rate limiting, маршрутизация")
+}
+
+System_Boundary(platform, "Кредитный контур") {
+  Container(orchestrator, "Loan Orchestration", "Service", "Событийная оркестрация процесса, статусы")
+  Container(loanSvc, "Loan Service", "Service + DB", "Заявки, решения, офферы, журнал событий")
+  Container(customerSvc, "Customer Service", "Service + DB", "Профиль, PII, согласия")
+  Container(scoringSvc, "Scoring Service", "Service", "Правила скоринга, вызовы бюро")
+  Container(notification, "Notification Service", "Service", "Email/SMS/Push")
+  Container(observability, "Observability Stack", "Logs/Metrics/Tracing", "Мониторинг, алерты, дэшборды")
+  Container(bus, "Event Bus/Queue", "Kafka/RabbitMQ", "Транспорт событий/команд")
+  Container(reporting, "Data/Reporting", "DB/Projections", "Статусы, аналитика, отчётность")
+}
+
+System_Boundary(adapters, "Адаптеры") {
+  Container(kycAdapter, "KYC/AML Adapter", "Service", "Вызовы KYC/AML провайдера")
+  Container(bureauAdapter, "Bureau Adapter", "Service", "Запросы в бюро, кэш, дедупликация")
+  Container(esignAdapter, "E-sign Adapter", "Service", "Подготовка/подписание оффера")
+  Container(payoutAdapter, "Payout Adapter", "Service", "Дисбурсация через шлюз/корсчёт")
+}
+
+System_Ext(kyc, "KYC/AML Провайдер", "Проверка личности/санкций")
+System_Ext(bureau, "Бюро кредитных историй", "Данные для скоринга")
+System_Ext(esign, "E-sign Провайдер", "Подписание")
+System_Ext(payment, "Платёжный шлюз/корсчёт", "Выдача средств")
+System_Ext(core, "АБС/Коллекшн", "Учёт договора, график, просрочка")
+System_Ext(notifyExt, "Уведомления (SMS/Email/Push)", "Коммуникации с клиентом")
+
+Rel(client, frontend, "Заполняет заявку, подписывает оффер")
+Rel(operator, orchestrator, "Мониторит, триггерит ручные проверки")
+
+Rel(frontend, apiGw, "HTTPS/REST")
+Rel(apiGw, orchestrator, "Команды/заявки", "REST/gRPC")
+
+Rel(orchestrator, bus, "Публикует/читает события")
+Rel(orchestrator, loanSvc, "Создание/обновление заявки")
+Rel(orchestrator, customerSvc, "Чтение профиля/согласий")
+Rel(orchestrator, scoringSvc, "Запрос скоринга")
+Rel(orchestrator, notification, "Триггер уведомлений")
+Rel(orchestrator, reporting, "События для проекций")
+
+Rel(scoringSvc, bureauAdapter, "Запрос в бюро")
+Rel(kycAdapter, kyc, "KYC/AML вызовы")
+Rel(bureauAdapter, bureau, "Скоринговые данные")
+Rel(esignAdapter, esign, "Подписание оффера")
+Rel(payoutAdapter, payment, "Выдача средств")
+Rel(payoutAdapter, core, "Регистрация договора/графика")
+Rel_Back(notification, notifyExt, "Отправка уведомлений")
+Rel_Back(notifyExt, client, "Email/SMS/Push")
+
+Rel_Back(bus, orchestrator, "События статусов, результаты интеграций")
+Rel_Back(bus, frontend, "Асинхронные обновления (через API) ")
+
+SHOW_LEGEND()
+@enduml
+

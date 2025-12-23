@@ -1,0 +1,35 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент")
+Person(callAgent, "Сотрудник кол-центра")
+Person(partnerAgent, "Сотрудник партнёрского кол-центра")
+Person(ratesTeam, "Команда ставок")
+Person(securityTeam, "Безопасность/мониторинг")
+
+System(crm, "CRM кол-центра", "Приём звонков, карточка обращения")
+System(rateService, "Rate Service", "Версии депозитных ставок, кеш, REST API")
+System(rateExporter, "Rate Exporter", "Batch/Job, формирование файла ставок")
+System(core, "АБС", "Справочник продуктов/ставок, операции")
+System_Ext(mailGateway, "Почтовый шлюз/файловое хранилище", "TLS, отправка подписанных файлов")
+System_Ext(partnerCC, "Система партнёрского кол-центра", "Импорт полученного файла ставок")
+
+Rel(callAgent, crm, "Принимает звонок, ищет ставки")
+Rel(crm, rateService, "Читает актуальные ставки", "REST/HTTPS (кеш)")
+Rel(client, callAgent, "Звонок по ставкам")
+
+Rel(ratesTeam, rateService, "Публикует/утверждает ставки")
+Rel(ratesTeam, rateExporter, "Запускает экспорт или действует по расписанию")
+
+Rel(rateService, core, "Фоновая синхронизация справочников")
+Rel(rateExporter, mailGateway, "Отправка подписанного CSV/XLSX", "TLS, шифрование/архив")
+Rel(mailGateway, partnerCC, "Доставка файла")
+Rel(partnerAgent, partnerCC, "Использует загруженные ставки")
+
+Rel(securityTeam, rateExporter, "Аудит экспортов, мониторинг")
+Rel(securityTeam, mailGateway, "Контроль доставки/сбоев")
+
+SHOW_LEGEND()
+@enduml
+

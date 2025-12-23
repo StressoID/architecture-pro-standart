@@ -1,0 +1,35 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент")
+Person(callAgent, "Менеджер кол-центра")
+Person(backoffice, "Бэк-офис депозитов")
+
+System(website, "Публичный сайт", "Лиды на депозиты")
+System_Ext(crm, "CRM кол-центра", "Приём лидов, карточка обращения")
+System_Ext(ibs, "Интернет-банк (веб/моб)", "Канал самообслуживания")
+System(orchestrator, "Оркестратор депозитов", "REST API, валидации, кеш справочников")
+System(rateService, "Rate Service", "Хранение/версионирование ставок, кеш для каналов")
+System(core, "АБС", "Операции по депозитам, учёт договоров, СМС")
+System_Ext(sms, "СМС-шлюз", "Уведомления клиенту")
+
+Rel(client, website, "Оставляет заявку/лид")
+Rel(website, crm, "Передаёт лид")
+Rel(callAgent, crm, "Обрабатывает лид")
+Rel(callAgent, core, "Оформляет депозит в АБС")
+
+Rel(client, ibs, "Выбирает продукт, подтверждает СМС")
+Rel(ibs, orchestrator, "Заявка на депозит, получение ставок", "HTTPS/REST")
+Rel(orchestrator, rateService, "Чтение актуальных ставок", "REST")
+Rel(orchestrator, core, "Создание депозита", "Интеграционный адаптер")
+Rel(core, sms, "Отправка СМС", "Вызов шлюза")
+Rel(sms, client, "Статусы/коды подтверждения")
+
+Rel(backoffice, rateService, "Загрузка ставок/версий")
+Rel(rateService, core, "Синхронизация справочников ставок")
+Rel(client, core, "Подписание договора (при необходимости в отделении)")
+
+SHOW_LEGEND()
+@enduml
+

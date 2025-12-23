@@ -1,0 +1,53 @@
+<mxfile host="app.diagrams.net" modified="2025-12-23T12:00:00Z" agent="7.0 (linux)" version="22.1.8" editor="diagramly">
+  <diagram id="roadmap" name="Roadmap">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="timeline" value="Roadmap: 6 месяцев (MVP) → 12 месяцев (Целевое)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=16;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="60" y="20" width="1480" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="months" value="M1 | M2 | M3 | M4 | M5 | M6 | Target 12м" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#bbbbbb;" vertex="1" parent="1">
+          <mxGeometry x="60" y="90" width="1480" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="laneBank" value="Банк: Rate Service, CRM, Exporter" style="rounded=1;whiteSpace=wrap;html=1;align=left;fontSize=12;fillColor=#fff4ce;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="60" y="150" width="1480" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="lanePartner" value="Партнёрский кол-центр" style="rounded=1;whiteSpace=wrap;html=1;align=left;fontSize=12;fillColor=#e8f4ff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="1480" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="laneInfra" value="Инфраструктура и безопасность" style="rounded=1;whiteSpace=wrap;html=1;align=left;fontSize=12;fillColor=#f8e8ff;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="530" width="1480" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="task1" value="T1 (M1–M2): API ставок для CRM&#10;- Виджет ставок в CRM&#10;- Кеш/инвалидация&#10;- Аудит чтений" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#feeac7;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="160" y="180" width="260" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task2" value="T2 (M2–M3): Rate Exporter&#10;- Генерация CSV/XLSX&#10;- Подпись/хэш&#10;- Расписание + триггер публикации" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#feeac7;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="460" y="180" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task3" value="T3 (M3–M4): Мониторинг и ретраи&#10;- Логи доставки&#10;- Алерты при сбоях&#10;- Дашборд версий" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#feeac7;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="820" y="180" width="280" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task4" value="T4 (M4–M5): Тестирование и пилот&#10;- E2E с партнёром&#10;- SLA/OLA финал&#10;- Обучение операторов" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#feeac7;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="1140" y="180" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task5" value="T5 (M2–M4): Процесс загрузки файла&#10;- Регламент обновлений&#10;- Валидация контрольной суммы&#10;- Отображение версии" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#d6e9ff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="300" y="370" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task6" value="T6 (M4–M6): Боевой переход партнёра&#10;- Регулярная приёмка файла&#10;- Оперативные алерты&#10;- Процедура ручного обновления" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#d6e9ff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="660" y="370" width="340" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task7" value="T7 (M1–M3): Безопасность канала&#10;- Шифрование/подпись (PGP/архив)&#10;- Сервисный ящик/ограничения адресов&#10;- Политика хранения" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#f4d7ff;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="200" y="560" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task8" value="T8 (M3–M5): Наблюдаемость и DR&#10;- Метрики экспорта/доставки&#10;- Резервный канал (альт.ящик)&#10;- Тест восстановления" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#f4d7ff;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="560" y="560" width="320" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="task9" value="T9 (12м целевой): Единый событийный поток ставок&#10;- Шина/CDC вместо файлов&#10;- Автоматический онбординг партнёров&#10;- Снижение лага до минут" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="560" width="440" height="80" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
+
