@@ -1,0 +1,52 @@
+@startuml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент")
+
+System_Boundary(ib, "Интернет-банк") {
+  Container(ibWeb, "Web/Mobile UI", "React/Native", "Экран депозитов, подтверждение СМС")
+  Container(ibBack, "IB Backend", "Java/.NET", "Монолит каналов, сессии, авторизация, API для фронта")
+  Container(ibDepositApi, "Deposit API Adapter", "Java/.NET", "Интеграция с оркестратором, маппинг DTO")
+}
+
+System_Boundary(orchestration, "Контур депозитов") {
+  Container(orchestrator, "Оркестратор депозитов", "Java/.NET, REST", "Бизнес-валидации, кеш справочников, команды в АБС")
+  Container(rateService, "Rate Service", "Java/.NET + DB (MS SQL/Oracle)", "Версионирование ставок, кеш, загрузка XLS")
+  ContainerDb(rateDb, "Rate DB", "MS SQL/Oracle", "Ставки, версии, истории публикаций")
+}
+
+System_Boundary(core, "АБС") {
+  Container(coreApi, "Адаптер АБС", "ESB/REST/SOAP", "Шлюз для команд создания депозита, ограничение нагрузки")
+  Container(coreDeposits, "Модуль депозитов", "Core banking", "Операции, договоры, начисления")
+  Container(coreCatalog, "Справочник продуктов", "Core banking", "Официальные ставки/продукты")
+  Container(coreSms, "Сервис СМС", "Core banking", "Отправка СМС по операциям")
+}
+
+System_Ext(crm, "CRM кол-центра", "Приём лидов с сайта")
+System_Ext(website, "Публичный сайт", "Форма лида")
+System_Ext(sms, "СМС-шлюз", "Отправка клиенту")
+
+Rel(client, ibWeb, "Работает в канале")
+Rel(ibWeb, ibBack, "REST/JSON")
+Rel(ibBack, ibDepositApi, "Вызовы депозитного адаптера")
+Rel(ibDepositApi, orchestrator, "REST HTTPS, заявка/получение ставок")
+
+Rel(orchestrator, rateService, "Чтение/кеш ставок")
+Rel(rateService, rateDb, "CRUD")
+Rel(rateService, coreCatalog, "Синхронизация справочников", "Batch/REST")
+Rel(orchestrator, coreApi, "Команда на открытие депозита", "REST/SOAP через ESB")
+Rel(coreApi, coreDeposits, "Внутренний вызов")
+Rel(coreDeposits, coreSms, "Триггер СМС")
+Rel(coreSms, sms, "Отправка СМС")
+Rel(sms, client, "Коды/статусы")
+
+Rel(client, website, "Оставляет лид")
+Rel(website, crm, "Передаёт лид", "HTTPS")
+Rel(crm, coreApi, "Оформление депозита менеджером", "REST/SOAP")
+
+Rel_Back(orchestrator, ibDepositApi, "Статусы/ошибки")
+
+SHOW_LEGEND()
+@enduml
+
